@@ -29,14 +29,32 @@ def _slug(p: str) -> str:
     return p.lower().replace(" ", "_")
 
 
+def _demo_boundary(path: Path):
+    """Garis pulau KASAR (hanya agar tampilan peta bisa diuji pada mode demo; bukan batas resmi)."""
+    import json
+    sumatera = [(95.3, 5.6), (97.6, 5.2), (98.7, 3.8), (100.5, 2.3), (101.8, 2.2), (103.4, 1.0), (104.2, -1.0), (105.9, -2.6),
+                (106.0, -3.9), (105.8, -5.8), (104.6, -5.9), (102.3, -4.1), (101.0, -2.5), (99.2, -0.5), (97.7, 1.5), (95.8, 3.0), (95.3, 5.6)]
+    kalimantan = [(108.9, 2.0), (109.7, 1.6), (110.4, 1.8), (111.6, 2.6), (113.0, 3.2), (114.6, 4.3), (116.7, 4.3), (117.7, 4.1),
+                  (118.0, 2.3), (117.5, 0.8), (116.4, -1.0), (116.5, -2.5), (116.2, -3.9), (114.6, -4.0), (113.0, -3.3), (111.4, -3.3),
+                  (110.2, -2.9), (109.0, -1.6), (108.9, 0.0), (108.9, 2.0)]
+    jawa = [(105.2, -6.8), (106.8, -6.0), (108.5, -6.5), (110.8, -6.4), (112.7, -6.9), (114.5, -7.8), (114.4, -8.7), (111.0, -8.3),
+            (108.0, -7.8), (106.0, -7.4), (105.2, -6.8)]
+    feats = [{"type": "Feature", "properties": {"shapeName": n}, "geometry": {"type": "Polygon", "coordinates": [[list(p) for p in ring]]}}
+             for n, ring in (("DEMO Sumatera (kasar)", sumatera), ("DEMO Kalimantan (kasar)", kalimantan), ("DEMO Jawa (kasar)", jawa))]
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": feats}), encoding="utf-8")
+
+
 def generate(n_side: int = 10, seed: int = 42, force: bool = False) -> Path:
     root = C.ROOT / "data" / "demo" / "raw"
     if (root / "firms" / "firms_demo.csv").exists() and not force:
+        (root / "boundary").mkdir(parents=True, exist_ok=True)
+        _demo_boundary(root / "boundary" / "demo_pulau_kasar.geojson")      # pastikan garis pulau demo ada
         return root
     rng = np.random.default_rng(seed)
     res = C.GRID_RES
     for sub in ("firms", "gee", "static", "boundary"):
         (root / sub).mkdir(parents=True, exist_ok=True)
+    _demo_boundary(root / "boundary" / "demo_pulau_kasar.geojson")
     (root / "LIHAT_INI_DATA_SINTETIS.txt").write_text(
         "Data di folder ini adalah SIMULASI untuk uji coba kode. Bukan data asli. Jangan dikumpulkan.", encoding="utf-8")
 

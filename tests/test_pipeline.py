@@ -91,3 +91,15 @@ def test_klasifikasi_menghasilkan_metrik(res):
     r = res["model"]
     for k in ("baseline_prevalensi", "logreg_scaled", "lightgbm"):
         assert 0 <= r[k]["pr_auc"] <= 1
+
+
+def test_level_risiko_dan_peta(res):
+    from pipeline import s11_risk_map
+    thr = res_thr = s11_risk_map.derive_thresholds(
+        __import__("pandas").read_parquet(C.P.interim / "10_prediksi.parquet").query("split == 'val'"))
+    assert 0 < thr["sedang_min"] < thr["tinggi_min"] < 1
+    tab = __import__("pandas").read_csv(C.P.tables / "tingkat_risiko_uji.csv")
+    assert list(tab["level"]) == ["rendah", "sedang", "tinggi"]
+    html = (C.P.out / "peta_risiko_interaktif.html").read_text(encoding="utf-8")
+    assert '"pts":{' in html and '"outline":' in html     # titik FIRMS dan bentuk pulau ikut tertanam
+    assert (C.P.figures / "peta_risiko_prakiraan_terakhir.png").exists()

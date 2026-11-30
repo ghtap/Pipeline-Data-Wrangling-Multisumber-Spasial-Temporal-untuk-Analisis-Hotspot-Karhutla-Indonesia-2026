@@ -11,6 +11,7 @@ Catatan : angka PR-AUC 0,5533 / F1 0,5363 dari penelitian DIMAS-TI adalah RUJUKA
           angka di sini dihitung ulang dan tidak boleh disamakan begitu saja.
 """
 from __future__ import annotations
+import pathlib
 import warnings
 
 import numpy as np
@@ -40,6 +41,20 @@ def _metrics(y, p, thr) -> dict:
     except ValueError:
         out["roc_auc"] = None
     return out
+
+
+def _export_predictions(d: pd.DataFrame, features: list[str], model, masks: dict) -> pathlib.Path:
+    """Simpan peluang prediksi tiap sel-tanggal untuk Tahap 11 (level risiko & peta).
+    split: val (Agustus) | test (September, ada kunci jawaban) | forecast (7 hari terakhir: fitur ada, target belum ada)."""
+    forecast = (d["date"] >= pd.Timestamp(C.TEST_START)) & ~d["warmup"] & d["y_hotspot_next7"].isna()
+    sel = masks["val"] | masks["test"] | forecast
+    out = d.loc[sel, ["cell_id", "date", "province", "lat", "lon"]].copy()
+    out["prob"] = model.predict_proba(d.loc[sel, features].astype("float32"))[:, 1].astype("float32")
+    out["y"] = d.loc[sel, "y_hotspot_next7"].astype("float32")
+    out["split"] = np.select([masks["val"][sel], masks["test"][sel]], ["val", "test"], default="forecast")
+    path = C.P.interim / "10_prediksi.parquet"
+    out.to_parquet(path, index=False)
+    return path
 
 
 def run(d: pd.DataFrame, features: list[str], qc: QC) -> dict:
@@ -100,6 +115,7 @@ def run(d: pd.DataFrame, features: list[str], qc: QC) -> dict:
     results["lightgbm"] = _metrics(yte, p_te, _best_threshold(yva, p_va))
     results["lightgbm"]["model_name"] = name
     probs[name] = p_te
+    qc.add("10_classification", "file_prediksi", _export_predictions(d, features, gbm, m).name)
 
     # --- gambar
     from sklearn.metrics import precision_recall_curve

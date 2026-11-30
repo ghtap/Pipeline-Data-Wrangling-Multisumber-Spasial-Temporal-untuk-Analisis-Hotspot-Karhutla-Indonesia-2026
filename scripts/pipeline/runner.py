@@ -3,7 +3,7 @@ from __future__ import annotations
 from . import config as C
 from .utils import QC, log
 from . import (s01_ingest, s02_profiling, s03_cleaning, s04_integration, s05_outliers,
-               s06_scaling, s07_features, s08_eda_corr, s09_export, s10_classification)
+               s06_scaling, s07_features, s08_eda_corr, s09_export, s10_classification, s11_risk_map)
 
 
 def run_all(mode: str = "real", raw_dir=None, skip_model: bool = False) -> dict:
@@ -23,6 +23,8 @@ def run_all(mode: str = "real", raw_dir=None, skip_model: bool = False) -> dict:
     corr = s08_eda_corr.run(feat["df"], feat["selected"], qc)  # 8. EDA + korelasi
     export = s09_export.run(feat["df"], feat["selected"], raw, qc)   # 9. clean dataset
     model = None if skip_model else s10_classification.run(feat["df"], feat["selected"], qc)  # 10. klasifikasi
+    if not skip_model:
+        s11_risk_map.run(qc)                                   # 11. level risiko & peta prakiraan
     qc.save()
     log.info("=== SELESAI. Hasil: %s ===", C.P.cleaned)
     return {"raw": raw, "clean": clean, "integrated": integ, "flagged": flagged, "iqr": iqr_tab,

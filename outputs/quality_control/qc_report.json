@@ -460,8 +460,51 @@
           "threshold": 0.1636,
           "roc_auc": 0.8455
         }
-      }
+      },
+      "file_prediksi": "10_prediksi.parquet"
+    },
+    "11_risk_map": {
+      "ambang": {
+        "tinggi_min": 0.16361787915229797,
+        "sedang_min": 0.041099682450294495,
+        "dasar": "ambang F1 terbaik & recall>=90% pada data validasi"
+      },
+      "laju_per_level_uji": [
+        {
+          "level": "rendah",
+          "n_sel_hari": 195836,
+          "persen_dari_total": 37.75,
+          "laju_hotspot_aktual_persen": 3.99,
+          "kejadian_positif": 7818,
+          "persen_kejadian_tertangkap": 7.49
+        },
+        {
+          "level": "sedang",
+          "n_sel_hari": 166828,
+          "persen_dari_total": 32.16,
+          "laju_hotspot_aktual_persen": 12.34,
+          "kejadian_positif": 20585,
+          "persen_kejadian_tertangkap": 19.72
+        },
+        {
+          "level": "tinggi",
+          "n_sel_hari": 156055,
+          "persen_dari_total": 30.08,
+          "laju_hotspot_aktual_persen": 48.7,
+          "kejadian_positif": 76006,
+          "persen_kejadian_tertangkap": 72.8
+        }
+      ],
+      "level_naik_monoton": true,
+      "titik_firms_di_peta": 400000,
+      "tanggal_peta_uji": "2026-09-13",
+      "sebaran_level_prakiraan_terakhir": {
+        "rendah": 9332,
+        "sedang": 7260,
+        "tinggi": 5961
+      },
+      "peta_interaktif": "peta_risiko_interaktif.html (8.8 MB)"
     }
   },
-  "runtime_seconds": 531.5
+  "runtime_seconds": 61.8
 }

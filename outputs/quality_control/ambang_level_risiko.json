@@ -1,0 +1,5 @@
+{
+  "tinggi_min": 0.16361787915229797,
+  "sedang_min": 0.041099682450294495,
+  "dasar": "ambang F1 terbaik & recall>=90% pada data validasi"
+}
