@@ -1,6 +1,6 @@
 # Ringkasan Quality Control (dibuat otomatis oleh pipeline)
 
-Mode: **real**  |  Waktu proses: 469 detik
+Mode: **real**  |  Waktu proses: 436 detik
 
 ## Sebelum vs sesudah
 | Tahap | Indikator | Nilai |
